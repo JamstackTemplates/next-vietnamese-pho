@@ -70,7 +70,9 @@ starter as a final design.
 Gallery sample (`next-vietnamese-pho`) for a Vietnamese canteen; all business details are fictitious.
 File ownership for future edits:
 
-- `content/business.ts`: name, contacts, address, hours (one same-day interval per day), enquiry copy.
+- `content/business.ts`: top-level bindable literals (`headline`, `introduction`, `publicEmail`,
+  `publicPhone`, `mapAddress`, `addressUnit`, `addressDirections`, `openingSchedule`) alongside
+  `shopName`/`shopDescription` from `site.config.json`, plus enquiry copy.
 - `content/menu.ts`: menu sections/items, USD prices or phở `sizes`, tags, `available`, one `signature`
   per section, `freeItems`. `content/herbs.ts`: herb basket (`inBasket`). `content/bowl.ts`: builder steps,
   options, surcharges, `bowlBase`; the garnish step references herbs by id.

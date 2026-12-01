@@ -12,6 +12,7 @@ export function HoursTable({ hours, className = '' }: { hours: readonly OpeningH
     const timer = setInterval(update, 60_000);
     return () => clearInterval(timer);
   }, []);
+  if (hours.length === 0) return null;
   return <table className={`w-full border-collapse text-left tabular ${className}`}>
     <caption className="sr-only">Opening hours</caption>
     <tbody>

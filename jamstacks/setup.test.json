@@ -1,0 +1,28 @@
+{
+  "domain": "phobosong.example",
+  "values": {
+    "name": "Phở Bờ & Sông",
+    "timeZone": "Australia/Sydney",
+    "description": "Family-run Vietnamese noodle bar in Marrickville, Sydney: twelve-hour beef phở, crisp bánh mì and vermicelli bowls served with fresh herbs.",
+    "headline": "Twelve-hour stock, crisp herbs, steaming bowls.",
+    "introduction": "Steaming phở, crusty bánh mì and rice bowls in Marrickville, with fresh garden herbs on every table.",
+    "email": "kitchen@phobosong.example",
+    "phone": "+61 2 9555 0192",
+    "address": {
+      "streetAddress": "Shop 4, 218 Illawarra Road",
+      "addressLocality": "Sydney",
+      "addressRegion": "NSW",
+      "postalCode": "2204",
+      "addressCountry": "AU"
+    },
+    "hours": {
+      "monday": "11:00–20:00",
+      "tuesday": "",
+      "wednesday": "11:00–20:00",
+      "thursday": "11:00–20:00",
+      "friday": "11:00–21:00",
+      "saturday": "11:00–21:00",
+      "sunday": ""
+    }
+  }
+}

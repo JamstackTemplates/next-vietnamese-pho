@@ -11,6 +11,26 @@ export interface OpeningHours {
 }
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
 const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+export function parseOpeningHours(schedule: string): OpeningHours[] {
+  if (!schedule.trim()) return [];
+  const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  const hours: OpeningHours[] = DAYS.map(day => ({ day }));
+  for (const entry of schedule.split(';')) {
+    const match = /^([A-Za-z]{2})(?:-([A-Za-z]{2}))? (\d{2}:\d{2})[–-](\d{2}:\d{2})$/.exec(entry.trim());
+    if (!match) throw new Error(`Invalid opening hours: ${entry.trim()}`);
+    const [, start, end, opens, closes] = match;
+    const first = days.indexOf(start);
+    const last = days.indexOf(end ?? start);
+    if (first < 0 || last < first) throw new Error(`Invalid opening days: ${entry.trim()}`);
+    for (let day = first; day <= last; day++) {
+      if (hours[day].opens) throw new Error(`Opening hours repeat ${hours[day].day}`);
+      hours[day] = { day: hours[day].day, opens, closes };
+    }
+  }
+  validateHours(hours);
+  return hours;
+}
+
 export function validateHours(hours: readonly OpeningHours[]): void {
   for (const day of DAYS) {
     const matches = hours.filter(entry => entry.day === day);
@@ -26,7 +46,7 @@ export function validateHours(hours: readonly OpeningHours[]): void {
 /** Browser callers supply the clock; build/static views never compute current availability. */
 export function openingLabel(hours: readonly OpeningHours[], timeZone: string, now = new Date()): string {
   const fallback = 'See opening hours';
-  if (!timeZone) return fallback;
+  if (!timeZone || hours.length === 0) return fallback;
   validateHours(hours);
   let parts: Intl.DateTimeFormatPart[];
   try {
@@ -75,7 +95,7 @@ export function localNow(timeZone: string, now = new Date()): { day: Day; minute
 /** Structured open/closed state in the business zone. Browser-only callers supply the clock. */
 export function openingState(hours: readonly OpeningHours[], timeZone: string, now = new Date()): OpeningState {
   const local = localNow(timeZone, now);
-  if (!local) return { state: 'unknown' };
+  if (!local || hours.length === 0) return { state: 'unknown' };
   validateHours(hours);
   const index = DAYS.indexOf(local.day);
   const today = hours.find(entry => entry.day === local.day)!;
@@ -103,6 +123,7 @@ const SHORT: Record<Day, string> = { Monday: 'Mon', Tuesday: 'Tue', Wednesday: '
 
 /** Consecutive days with the same hours grouped, e.g. { days: 'Tue–Thu', time: '10:30 am – 8:30 pm' }. */
 export function hoursSummary(hours: readonly OpeningHours[]): { days: string; time: string }[] {
+  if (hours.length === 0) return [];
   validateHours(hours);
   const ordered = DAYS.map(day => hours.find(entry => entry.day === day)!);
   const key = (entry: OpeningHours) => entry.opens ? `${entry.opens}-${entry.closes}` : 'closed';

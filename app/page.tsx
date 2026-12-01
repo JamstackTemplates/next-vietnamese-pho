@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { BowlTicket, BrothTimeline, Hero, HerbBasket, MenuBoards, Visit } from '../components/home';
+import { business } from '../content/business';
 import { validateBowl } from '../lib/bowl';
 import { validateHerbs, validateMenu } from '../lib/menu';
 import { absoluteUrl } from '../lib/paths';
@@ -16,10 +17,8 @@ export default function HomePage() {
   return <>
     <Hero>
       <Hero.Sign>Phở · Bánh mì · Cơm — Pike Place Market</Hero.Sign>
-      <Hero.Heading>Broth on since 4 a.m. Herbs picked this morning.</Hero.Heading>
-      <Hero.Introduction>
-        Phở, bánh mì and rice plates at Pike Place Market, with a basket of herbs on every table.
-      </Hero.Introduction>
+      <Hero.Heading>{business.tagline}</Hero.Heading>
+      <Hero.Introduction>{business.introduction}</Hero.Introduction>
       <Hero.Actions>
         <Hero.MenuAction>See the menu</Hero.MenuAction>
         <Hero.BowlAction>Build your bowl</Hero.BowlAction>

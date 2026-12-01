@@ -31,12 +31,19 @@ test('invalid/incomplete/overnight intervals name the weekday to fix', () => {
 });
 
 import { business } from '../content/business.ts';
-import { formatClock, hoursSummary, openingState, openingText } from '../lib/hours.ts';
+import { formatClock, hoursSummary, openingState, openingText, parseOpeningHours } from '../lib/hours.ts';
 
 const LA = 'America/Los_Angeles';
-const pho = (iso: string) => openingText(openingState(business.hours, LA, new Date(iso)));
+const samplePhoHours = parseOpeningHours('Tu-Th 10:30–20:30; Fr-Sa 10:30–21:30; Su 10:00–17:00');
+const pho = (iso: string) => openingText(openingState(samplePhoHours, LA, new Date(iso)));
+test('configured canteen hours form a valid schedule when supplied', () => {
+  if (business.hours.length > 0) assert.doesNotThrow(() => validateHours(business.hours));
+  assert.deepEqual(parseOpeningHours(''), []);
+  assert.deepEqual(hoursSummary([]), []);
+  assert.equal(openingText(openingState([], LA)), 'See opening hours');
+});
 test('Phở Lá Xanh hours: Monday closed, Tuesday and Sunday boundaries in Pacific time', () => {
-  assert.doesNotThrow(() => validateHours(business.hours));
+  assert.doesNotThrow(() => validateHours(samplePhoHours));
   // Monday 2026-11-16 12:00 PST = 20:00Z
   assert.equal(pho('2026-11-16T20:00:00Z'), 'Closed · opens Tuesday at 10:30 am');
   // Tuesday 2026-11-17: 10:29 / 10:30 PST = 18:29Z / 18:30Z; 20:29 / 20:30 PST = 04:29Z / 04:30Z next day
@@ -60,11 +67,11 @@ test('Phở Lá Xanh hours keep local times across both Pacific DST changes', ()
   assert.equal(pho('2026-07-11T04:30:00Z'), 'Closed · opens Saturday at 10:30 am');
 });
 test('static/no-zone output stays neutral; summary groups matching days', () => {
-  assert.equal(openingText(openingState(business.hours, '')), 'See opening hours');
-  assert.equal(openingText(openingState(business.hours, 'Mars/Base')), 'See opening hours');
+  assert.equal(openingText(openingState(samplePhoHours, '')), 'See opening hours');
+  assert.equal(openingText(openingState(samplePhoHours, 'Mars/Base')), 'See opening hours');
   assert.equal(formatClock('00:15'), '12:15 am');
   assert.equal(formatClock('12:00'), '12 pm');
-  assert.deepEqual(hoursSummary(business.hours), [
+  assert.deepEqual(hoursSummary(samplePhoHours), [
     { days: 'Mon', time: 'Closed' },
     { days: 'Tue–Thu', time: '10:30 am – 8:30 pm' },
     { days: 'Fri–Sat', time: '10:30 am – 9:30 pm' },

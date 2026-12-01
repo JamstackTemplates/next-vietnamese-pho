@@ -1,35 +1,44 @@
-// Shared business details for Phở Lá Xanh. Every page, the footer, metadata and structured data read
+// Shared business details. Every page, the footer, metadata and structured data read
 // from here, so change a phone number or opening time once in this file.
-// Sample (fictitious) business for the Jamstacks gallery; replace with your own details.
-import type { OpeningHours } from '../lib/hours.ts';
+import config from '../site.config.json' with { type: 'json' };
+import { parseOpeningHours, type OpeningHours } from '../lib/hours.ts';
+
+export const shopName = config.name;
+export const shopDescription = config.description;
+export const headline: string = "Broth on since 4 a.m. Herbs picked this morning.";
+export const introduction: string =
+  "Phở, bánh mì and rice plates at Pike Place Market, with a basket of herbs on every table.";
+export const publicEmail = "hello@pholaxanh.example";
+export const publicPhone: string = "(206) 555-0148";
+export const mapAddress: string = "Stall 14, lower level, Pike Place Market, 85 Pike St, Seattle, WA 98101, US";
+export const addressUnit: string = "Stall 14, lower level";
+export const addressDirections: string =
+  "Come in at the Pike St entrance under the big clock, take the ramp down one level and follow the smell of star anise. We are the green counter with the red stools.";
+export const openingSchedule: string = "Tu-Th 10:30–20:30; Fr-Sa 10:30–21:30; Su 10:00–17:00";
+export const openingHours: OpeningHours[] = parseOpeningHours(openingSchedule);
 
 export interface Business {
-  /** Public display name; also update site.config.json's name when renaming. */
+  /** Public display name; sourced from site.config.json's name. */
   name: string;
-  /** Name without diacritics, for places that need plain ASCII (e.g. alt text fallbacks). */
-  plainName: string;
-  /** Short headline used in metadata and the social card. */
+  /** Short headline for the homepage hero and metadata. */
   tagline: string;
-  /** Plain-text introduction used for fallback metadata and structured data. */
+  /** Plain-text introduction used on the homepage and structured data. */
   introduction: string;
   /** Public contact address, never a private notification destination. */
   email: string;
   /** Public phone number as displayed; blank hides it. */
   phone: string;
   address: {
-    /** Stall or unit, shown on its own line. */
+    /** Optional stall or unit badge. */
     unit: string;
-    street: string;
-    locality: string;
-    region: string;
-    postalCode: string;
-    country: string;
-    /** How to find the counter once you are at the landmark. */
+    /** Full formatted address for display and maps; blank hides address and map blocks. */
+    full: string;
+    /** Optional directions to find the counter. */
     directions: string;
   };
   /** Search text for map links and the embedded map. */
   mapQuery: string;
-  /** Seven entries, Monday first. One same-day interval per day; overnight hours are unsupported. */
+  /** Seven entries, Monday first (or empty to hide hours). One same-day interval per day. */
   hours: OpeningHours[];
   /** Price band for structured data. */
   priceRange: string;
@@ -45,31 +54,18 @@ export interface Business {
 }
 
 export const business: Business = {
-  name: 'Phở Lá Xanh',
-  plainName: 'Pho La Xanh',
-  tagline: 'Herb-green phở, bánh mì and rice plates at Pike Place Market',
-  introduction: 'A Vietnamese canteen at Pike Place Market: slow-simmered phở, bánh mì and broken-rice plates, with a basket of fresh herbs on every table and a build-your-own-bowl counter.',
-  email: 'hello@pholaxanh.example',
-  phone: '(206) 555-0148',
+  name: shopName,
+  tagline: headline,
+  introduction,
+  email: publicEmail,
+  phone: publicPhone,
   address: {
-    unit: 'Stall 14, lower level',
-    street: 'Pike Place Market, 85 Pike St',
-    locality: 'Seattle',
-    region: 'WA',
-    postalCode: '98101',
-    country: 'US',
-    directions: 'Come in at the Pike St entrance under the big clock, take the ramp down one level and follow the smell of star anise. We are the green counter with the red stools.',
+    unit: addressUnit,
+    full: mapAddress,
+    directions: addressDirections,
   },
-  mapQuery: 'Pike Place Market, 85 Pike St, Seattle, WA 98101',
-  hours: [
-    { day: 'Monday' },
-    { day: 'Tuesday', opens: '10:30', closes: '20:30' },
-    { day: 'Wednesday', opens: '10:30', closes: '20:30' },
-    { day: 'Thursday', opens: '10:30', closes: '20:30' },
-    { day: 'Friday', opens: '10:30', closes: '21:30' },
-    { day: 'Saturday', opens: '10:30', closes: '21:30' },
-    { day: 'Sunday', opens: '10:00', closes: '17:00' },
-  ],
+  mapQuery: mapAddress,
+  hours: openingHours,
   priceRange: '$',
   enquiries: {
     title: 'Catering & group lunches',

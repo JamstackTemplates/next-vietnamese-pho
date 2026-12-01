@@ -60,15 +60,20 @@ function Direct({ heading }: { heading: ReactNode }) {
 
 function VisitBlock({ heading, children }: Children & { heading: ReactNode }) {
   const { address } = business;
+  const hasAddress = Boolean(address.full);
+  const hasHours = business.hours.length > 0;
+  if (!hasAddress && !hasHours) return null;
   return <section aria-labelledby="visit-mini-title" className="teak overflow-hidden rounded-2xl border-2 border-ink p-2.5 shadow-md">
     <div className="rounded-xl bg-surface p-5">
       <h2 id="visit-mini-title" className="text-xl font-bold">{heading}</h2>
-      <p className="mt-2 flex gap-2"><PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" /><span>{address.unit}<br />{address.street}<br />{address.locality}, {address.region} {address.postalCode}</span></p>
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 text-sm tabular">
-        {hoursSummary(business.hours).map(row => <div key={row.days} className="contents"><dt className="font-semibold">{row.days}</dt><dd>{row.time}</dd></div>)}
-      </dl>
-      <div className="mt-4"><OpenStatus /></div>
-      <p className="mt-3 text-sm text-muted">{children} <SiteLink href="/#visit" className="text-link">Map and directions</SiteLink></p>
+      {hasAddress ? <p className="mt-2 flex gap-2"><PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" /><span>{address.full}</span></p> : null}
+      {hasHours ? <>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 text-sm tabular">
+          {hoursSummary(business.hours).map(row => <div key={row.days} className="contents"><dt className="font-semibold">{row.days}</dt><dd>{row.time}</dd></div>)}
+        </dl>
+        <div className="mt-4"><OpenStatus /></div>
+      </> : null}
+      {hasAddress ? <p className="mt-3 text-sm text-muted">{children} <SiteLink href="/#visit" className="text-link">Map and directions</SiteLink></p> : null}
     </div>
   </section>;
 }

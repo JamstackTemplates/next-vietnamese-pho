@@ -20,14 +20,16 @@ export function SiteFooter() {
           <div className="grid gap-8 sm:grid-cols-3">
             <div>
               <h2 className="mb-2 flex items-center gap-2 font-bold"><PinIcon className="h-5 w-5 text-primary-text" />Find us</h2>
-              <p>{address.unit}<br />{address.street}<br />{address.locality}, {address.region} {address.postalCode}</p>
-              <SiteLink href="/#visit" className="text-link mt-1.5 inline-block">Directions & map</SiteLink>
+              {address.full ? <>
+                <p>{address.full}</p>
+                <SiteLink href="/#visit" className="text-link mt-1.5 inline-block">Directions & map</SiteLink>
+              </> : <p className="text-muted">Walk-ins only · counter service.</p>}
             </div>
             <div>
               <h2 className="mb-2 font-bold">Hours</h2>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 tabular">
+              {business.hours.length > 0 ? <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 tabular">
                 {hoursSummary(business.hours).map(row => <div key={row.days} className="contents"><dt className="font-semibold">{row.days}</dt><dd>{row.time}</dd></div>)}
-              </dl>
+              </dl> : <p className="text-muted">Write to us for current counter hours.</p>}
             </div>
             <div>
               <h2 className="mb-2 font-bold">Say hello</h2>

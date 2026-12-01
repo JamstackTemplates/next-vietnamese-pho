@@ -83,8 +83,10 @@ test('structured data is derived from content and sold-out items are marked', ()
   const restaurant = businessStructuredData();
   assert.equal(restaurant['@type'], 'Restaurant');
   assert.equal(restaurant.servesCuisine, 'Vietnamese');
-  assert.equal(restaurant.openingHoursSpecification.length, 6, 'Monday is closed');
-  assert.ok(restaurant.openingHoursSpecification.every(spec => spec.opens! < spec.closes!));
+  assert.equal(restaurant.address, business.address.full || undefined);
+  const openDays = business.hours.filter(entry => entry.opens && entry.closes).length;
+  assert.equal(restaurant.openingHoursSpecification?.length ?? 0, openDays);
+  assert.ok((restaurant.openingHoursSpecification ?? []).every(spec => spec.opens! < spec.closes!));
   const data = menuStructuredData();
   const items = data.hasMenuSection.flatMap(section => section.hasMenuItem);
   assert.equal(items.length, menu.reduce((sum, section) => sum + section.items.length, 0));

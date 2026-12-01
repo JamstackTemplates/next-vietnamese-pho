@@ -257,46 +257,53 @@ export const BowlTicket = Object.assign(TicketRoot, { Lead: TicketLead, Heading:
 function VisitRoot({ children }: Children) {
   const { address } = business;
   const stall = address.unit.match(/\d+/)?.[0];
+  const hasAddress = Boolean(address.full);
+  const hasHours = business.hours.length > 0;
   return <section id="visit" aria-labelledby="visit-title" className="relative pt-16 sm:pt-20">
-    <div className="wrap relative z-10 grid gap-10 lg:grid-cols-2 lg:items-start">
+    <div className={`wrap relative z-10 grid gap-10 ${hasAddress ? 'lg:grid-cols-2 lg:items-start' : ''}`}>
       <div className="canteen-card relative p-6 sm:p-8">
         {stall ? <StallPlate number={stall} className="absolute -top-8 right-5 w-24 rotate-3 sm:w-28" /> : null}
         {children}
-        <address className="mt-6 flex gap-3 rounded-xl border border-rule bg-surface-warm/50 p-4 not-italic">
-          <PinIcon className="mt-1 h-6 w-6 shrink-0 text-primary-text" />
-          <span><strong>{address.unit}</strong><br />{address.street}<br />{address.locality}, {address.region} {address.postalCode}</span>
-        </address>
-        <p className="mt-4 text-muted">{address.directions}</p>
-        <p className="mt-3"><a className="text-link font-semibold" href={mapDirectionsUrl(business.mapQuery)}>Get directions in Google Maps →</a></p>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-xl font-bold">Opening hours</h3>
-          <OpenStatus />
-        </div>
-        <HoursTable hours={business.hours} className="mt-3" />
-        <TimeZoneNote />
+        {hasAddress ? <>
+          <address className="mt-6 flex gap-3 rounded-xl border border-rule bg-surface-warm/50 p-4 not-italic">
+            <PinIcon className="mt-1 h-6 w-6 shrink-0 text-primary-text" />
+            <span>{address.full}</span>
+          </address>
+          {address.directions ? <p className="mt-4 text-muted">{address.directions}</p> : null}
+          <p className="mt-3"><a className="text-link font-semibold" href={mapDirectionsUrl(business.mapQuery)}>Get directions in Google Maps →</a></p>
+        </> : null}
+        {hasHours ? <>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-xl font-bold">Opening hours</h3>
+            <OpenStatus />
+          </div>
+          <HoursTable hours={business.hours} className="mt-3" />
+          <TimeZoneNote />
+        </> : null}
       </div>
 
-      <div className="relative">
+      {hasAddress ? <div className="relative">
         <div className="canteen-card overflow-hidden border-[3px] border-ink bg-surface">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-primary px-5 py-3 text-on-primary">
             <span className="font-sign text-lg font-extrabold tracking-wide uppercase">Pike Place Market · Lower Level</span>
             <a href={mapDirectionsUrl(business.mapQuery)} className="text-sm font-semibold underline decoration-white/60 underline-offset-4 hover:decoration-white">Directions ↗</a>
           </div>
           <div className="relative min-h-[22rem] bg-tile-soft">
-            {/* Illustrated Pike Place wayfinding backdrop visible while the map loads or if embeds are blocked */}
-            <div className="tile-bg tile-faint absolute inset-0 flex flex-col justify-between p-6 text-ink" aria-hidden="true">
-              <div className="flex items-center justify-between gap-4">
-                <span className="rounded-full border border-ink/30 bg-surface px-3 py-1 text-xs font-bold uppercase tracking-wider">Below the Market Clock</span>
-                <span className="hand text-xl text-primary-text">Follow the star anise</span>
+            {address.directions ? (
+              <div className="tile-bg tile-faint absolute inset-0 flex flex-col justify-between p-6 text-ink" aria-hidden="true">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="rounded-full border border-ink/30 bg-surface px-3 py-1 text-xs font-bold uppercase tracking-wider">Below the Market Clock</span>
+                  <span className="hand text-xl text-primary-text">Follow the star anise</span>
+                </div>
+                <ol className="my-auto grid gap-3 rounded-xl border-2 border-dashed border-ink/25 bg-surface/92 p-4 text-sm sm:grid-cols-3">
+                  <li><strong className="block font-sign text-base text-primary-text">1. Pike St Entrance</strong>Enter under the red Public Market clock</li>
+                  <li><strong className="block font-sign text-base text-primary-text">2. Down One Level</strong>Take the ramp beside the main arcade</li>
+                  <li><strong className="block font-sign text-base text-chilli-text">3. Stall 14 Counter</strong>Green awning &amp; red plastic stools</li>
+                </ol>
+                <p className="text-xs text-muted">{address.full}</p>
               </div>
-              <ol className="my-auto grid gap-3 rounded-xl border-2 border-dashed border-ink/25 bg-surface/92 p-4 text-sm sm:grid-cols-3">
-                <li><strong className="block font-sign text-base text-primary-text">1. Pike St Entrance</strong>Enter under the red Public Market clock</li>
-                <li><strong className="block font-sign text-base text-primary-text">2. Down One Level</strong>Take the ramp beside the main arcade</li>
-                <li><strong className="block font-sign text-base text-chilli-text">3. Stall 14 Counter</strong>Green awning &amp; red plastic stools</li>
-              </ol>
-              <p className="text-xs text-muted">{address.street}, {address.locality}, {address.region} {address.postalCode}</p>
-            </div>
-            <GoogleMap address={business.mapQuery} title={`${business.name} at Pike Place Market`} className="relative z-10 h-full min-h-[22rem]" />
+            ) : null}
+            <GoogleMap address={business.mapQuery} title={`${business.name} map — ${business.mapQuery}`} className="relative z-10 h-full min-h-[22rem]" />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink bg-surface-warm/70 py-3 pr-5 pl-28 text-sm font-medium sm:pl-34">
             <span>~30 stools + standing ledge</span>
@@ -304,7 +311,7 @@ function VisitRoot({ children }: Children) {
           </div>
         </div>
         <StoolSide className="pointer-events-none relative -mt-8 -ml-2 w-28 drop-shadow-md sm:w-32" />
-      </div>
+      </div> : null}
     </div>
     <div aria-hidden="true" className="dado -mt-12 h-20 border-t-[3px] border-ink" />
   </section>;

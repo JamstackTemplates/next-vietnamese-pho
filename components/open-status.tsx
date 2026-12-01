@@ -12,11 +12,13 @@ import { SiteLink } from './site-link';
 export function OpenStatus({ tone = 'surface', className = '' }: { tone?: 'surface' | 'band'; className?: string }) {
   const [state, setState] = useState<OpeningState>({ state: 'unknown' });
   useEffect(() => {
+    if (business.hours.length === 0) return;
     const update = () => setState(openingState(business.hours, site.timeZone));
     update();
     const timer = setInterval(update, 60_000);
     return () => clearInterval(timer);
   }, []);
+  if (business.hours.length === 0) return null;
   const dot = state.state === 'open' ? 'bg-lime ring-tile' : state.state === 'closed' ? 'bg-chilli ring-chilli/30' : 'bg-muted ring-rule';
   const surface = tone === 'band' ? 'border-band-ink/40 bg-band text-band-ink' : 'border-ink bg-surface text-ink';
   return <SiteLink href="/#visit" data-state={state.state}

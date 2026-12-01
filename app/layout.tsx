@@ -31,7 +31,7 @@ import { business } from '../content/business';
 import { site } from '../lib/site';
 import './tailwind.input.css';
 
-const title = `${business.name} — ${business.tagline}`;
+const title = business.name;
 const description = site.description || business.introduction;
 // Absolute URLs only when the deployed URL is known at build time.
 const socialImage = site.url ? [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${business.name}: a bowl of phở beside a plate of fresh herbs` }] : undefined;

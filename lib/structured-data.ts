@@ -7,7 +7,14 @@ import { absoluteUrl } from './paths.ts';
 export function businessStructuredData() {
   const url = absoluteUrl('/');
   const menuUrl = absoluteUrl('/menu/');
-  const { address } = business;
+  const openingHoursSpecification = business.hours
+    .filter(entry => entry.opens && entry.closes)
+    .map(entry => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: `https://schema.org/${entry.day}`,
+      opens: entry.opens,
+      closes: entry.closes,
+    }));
   return {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
@@ -21,20 +28,8 @@ export function businessStructuredData() {
     priceRange: business.priceRange,
     acceptsReservations: false,
     ...(menuUrl ? { hasMenu: menuUrl } : {}),
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: `${address.unit}, ${address.street}`,
-      addressLocality: address.locality,
-      addressRegion: address.region,
-      postalCode: address.postalCode,
-      addressCountry: address.country,
-    },
-    openingHoursSpecification: business.hours.filter(entry => entry.opens && entry.closes).map(entry => ({
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: `https://schema.org/${entry.day}`,
-      opens: entry.opens,
-      closes: entry.closes,
-    })),
+    ...(business.address.full ? { address: business.address.full } : {}),
+    ...(openingHoursSpecification.length ? { openingHoursSpecification } : {}),
   };
 }
 
